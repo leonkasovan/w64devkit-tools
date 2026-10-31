@@ -31,6 +31,10 @@ tar -xf sqlite3-3.50.0.tar.gz
   ./configure CC=gcc --build=$(gcc -dumpmachine) --host=$(gcc -dumpmachine) --prefix="$INSTALL_PREFIX" --enable-static --disable-shared --disable-readline CFLAGS="-O2 -DNDEBUG" LDFLAGS="-s"
   make -j8
   strip libsqlite3.a
+  # strip drops the archive's symbol index; rebuild it so consumers can link
+  # against the installed libsqlite3.a (ld otherwise fails with "archive has
+  # no index; run ranlib to add one").
+  ranlib libsqlite3.a
   # Manual install — autotools 'install -m' fails on MinGW
   mkdir -p "$INSTALL_PREFIX/lib" "$INSTALL_PREFIX/include"
   cp libsqlite3.a "$INSTALL_PREFIX/lib/"
