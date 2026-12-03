@@ -1,5 +1,8 @@
 #!/bin/bash
 set -e
+
+# Resolve dependencies from the prefix under test, not ambient state.
+. "$(dirname "$0")/common.sh"
 #deps: bz2
 #desc: Test bzip2 installation
 

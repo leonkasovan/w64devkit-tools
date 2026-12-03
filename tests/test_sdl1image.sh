@@ -1,5 +1,8 @@
 #!/bin/bash
 set -e
+
+# Resolve dependencies from the prefix under test, not ambient state.
+. "$(dirname "$0")/common.sh"
 #deps: sdl1image
 #desc: Test SDL 1.2 image installation
 

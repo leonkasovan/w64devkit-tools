@@ -8,22 +8,15 @@ set -e
 source "$(dirname "$0")/common.sh"
 skip_if_installed "libavutil" "$INSTALL_PREFIX/lib/libavutil.a" "ffmpeg"
 
-#check if ffmpeg-7.1.zip already exists and is valid
-if [ -f "ffmpeg-7.1.zip" ]; then
-  echo "ffmpeg-7.1.zip already exists, skipping download."
-else
-  wget https://github.com/FFmpeg/FFmpeg/archive/refs/heads/release/7.1.zip -O ffmpeg-7.1.zip
-fi
+# Build only from a freshly verified download. Reusing whatever archive or
+# source tree happened to be in the working directory made an interrupted or
+# tampered run the input to the next build.
+make_workdir ffmpeg
+fetch_verified ffmpeg-n7.1.zip https://github.com/FFmpeg/FFmpeg/archive/refs/tags/n7.1.zip
+unzip -qo ffmpeg-n7.1.zip
 
-# check if FFmpeg-release-7.1 directory already exists and is valid
-if [ -d "FFmpeg-release-7.1" ]; then
-  echo "FFmpeg-release-7.1 directory already exists, skipping extraction."
-else
-  unzip -o ffmpeg-7.1.zip
-fi
-
-(
-  cd FFmpeg-release-7.1
+( 
+  cd FFmpeg-n7.1
   # Cache tool paths for configure (avoids PATH format issues with MSYS2)
   export CC="gcc"
   export LD="$(command -v ld)"
@@ -49,5 +42,4 @@ fi
   make V=1 -j8
   make V=1 install
 )
-rm -r FFmpeg-release-7.1 ffmpeg-7.1.zip
 echo "Test: pkg-config --cflags --libs libavutil"

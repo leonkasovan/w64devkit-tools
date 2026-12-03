@@ -17,15 +17,9 @@ esac
 
 RG_VER="15.2.0"
 ZIP="ripgrep-${RG_VER}-${ARCH}.zip"
-wget "https://github.com/BurntSushi/ripgrep/releases/download/${RG_VER}/${ZIP}" -O "$ZIP"
-# sanity check: should be a zip archive (starts with PK header)
-if [ "$(od -An -N2 -tx1 "$ZIP" | tr -d ' \n')" != "504b" ]; then
-    echo "error: $ZIP is not a zip archive (download failed?)"
-    exit 1
-fi
+make_workdir ripgrep
+fetch_verified "$ZIP" "https://github.com/BurntSushi/ripgrep/releases/download/${RG_VER}/${ZIP}"
 unzip -qo "$ZIP"
 mkdir -p "$INSTALL_PREFIX/bin"
 cp -f "ripgrep-${RG_VER}-${ARCH}/rg.exe" "$INSTALL_PREFIX/bin/rg.exe"
-rm -f "$ZIP"
-rm -rf "ripgrep-${RG_VER}-${ARCH}"
 echo "Test: \"$INSTALL_PREFIX\"/bin/rg.exe --version"

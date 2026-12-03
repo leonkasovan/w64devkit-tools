@@ -8,7 +8,10 @@ set -e
 source "$(dirname "$0")/common.sh"
 skip_if_installed "7z" "$INSTALL_PREFIX/bin/7z.exe" "7z"
 
-wget https://github.com/ip7z/7zip/releases/download/26.02/7z2602-src.tar.xz
+# Build inside a private directory: the makefiles delete fixed top-level names
+# (`C`, `CPP`) and a shared working directory made that unsafe.
+make_workdir 7z
+fetch_verified 7z2602-src.tar.xz https://github.com/ip7z/7zip/releases/download/26.02/7z2602-src.tar.xz
 tar -xf 7z2602-src.tar.xz
 
 # The makefiles pick busybox-style `mkdir -p`/`rm -f` only when IS_MINGW + MSYSTEM
@@ -27,5 +30,4 @@ esac
 strip "CPP/7zip/Bundles/Alone2/b/g_$PLATFORM/7zz.exe"
 mkdir -p "$INSTALL_PREFIX/bin"
 cp -f "CPP/7zip/Bundles/Alone2/b/g_$PLATFORM/7zz.exe" "$INSTALL_PREFIX/bin/7z.exe"
-rm -r Asm C CPP DOC 7z2602-src.tar.xz
 echo "Test: \"$INSTALL_PREFIX\"/bin/7z.exe -version"

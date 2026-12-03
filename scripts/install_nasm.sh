@@ -8,27 +8,25 @@ set -e
 source "$(dirname "$0")/common.sh"
 skip_if_installed "nasm" "$INSTALL_PREFIX/bin/nasm.exe" "nasm"
 
-wget https://www.nasm.us/pub/nasm/releasebuilds/3.02/nasm-3.02.tar.gz -O nasm-3.02.tar.gz
-# sanity check: nasm.us can return an HTML error page instead of the file
-if [ "$(od -An -N2 -tx1 nasm-3.02.tar.gz | tr -d ' \n')" != "1f8b" ]; then
-    echo "error: nasm-3.02.tar.gz is not a gzip archive (download failed?)"
-    exit 1
-fi
+make_workdir nasm
+fetch_verified nasm-3.02.tar.gz https://www.nasm.us/pub/nasm/releasebuilds/3.02/nasm-3.02.tar.gz
 tar -xf nasm-3.02.tar.gz
+TC=$(toolchain_dir)
 (
   cd nasm-3.02
   # The app runs scripts with w64devkit's busybox ash, which parses PATH as
   # colon-separated while the app passes a Windows (semicolon) PATH. Point
   # configure at the tools explicitly and skip host-type autodetection.
+  # The toolchain comes from PATH, never from the install destination, which
+  # may be a directory this account does not own.
   ./configure --prefix="$INSTALL_PREFIX" --build=x86_64-w64-mingw32 \
-      CC="$INSTALL_PREFIX/bin/gcc" \
-      AR="$INSTALL_PREFIX/bin/ar" \
-      RANLIB="$INSTALL_PREFIX/bin/ranlib" \
-      STRIP="$INSTALL_PREFIX/bin/strip" \
+      CC="$TC/gcc" \
+      AR="$TC/ar" \
+      RANLIB="$TC/ranlib" \
+      STRIP="$TC/strip" \
       CFLAGS="-O2 -DNDEBUG" \
       LDFLAGS="-s"
   make -j"$(nproc)"
   make install
 )
-rm -r nasm-3.02 nasm-3.02.tar.gz
 echo "Test: \"$INSTALL_PREFIX\"/bin/nasm.exe -v"

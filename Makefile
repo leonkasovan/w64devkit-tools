@@ -70,10 +70,17 @@ LIBUI_CFLAGS := -I$(LIBUI_DIR) \
                 -D_UI_STATIC \
                 -Wno-unused-parameter -Wno-switch -Wno-deprecated-declarations
 
+# Warnings apply to the application source only; the bundled libui-ng sources
+# are built as upstream ships them.
+APP_WARNFLAGS := -Wall -Wextra -Wpedantic
+
+# Offline checks used by `make check`.
+SHELL_BIN ?= sh
+
 # ---------------------------------------------------------------------------
 # Targets
 # ---------------------------------------------------------------------------
-.PHONY: all clean
+.PHONY: all clean check
 
 ifeq ($(config),Debug)
 TARGET := w64devkit-tools-debug.exe
@@ -97,7 +104,7 @@ $(BUILD_DIR)/libui.a: $(LIBUI_OBJS) | $(BUILD_DIR)
 
 # -- main.cpp --
 $(BUILD_DIR)/main.o: main.cpp | $(BUILD_DIR)
-	$(CXX) $(CXXFLAGS) -I$(LIBUI_DIR) -D_UI_STATIC -MMD -MP -MF $(BUILD_DIR)/main.d -c $< -o $@
+	$(CXX) $(CXXFLAGS) $(APP_WARNFLAGS) -I$(LIBUI_DIR) -D_UI_STATIC -MMD -MP -MF $(BUILD_DIR)/main.d -c $< -o $@
 
 # -- libui .c files (common) --
 $(BUILD_DIR)/common/%.o: $(LIBUI_DIR)/common/%.c | $(BUILD_DIR)
@@ -128,3 +135,11 @@ $(BUILD_DIR):
 # -- Clean --
 clean:
 	rm -rf $(BUILD_DIR)
+
+# -- Offline checks --
+# Shell syntax for every script, the application's non-interactive self test,
+# and the installer download-policy audit (no network access).
+check: $(TARGET)
+	@$(SHELL_BIN) scripts/check_shell_syntax.sh $(SHELL_BIN)
+	@./$(TARGET) --self-test=$(BUILD_DIR)/selftest.log && cat $(BUILD_DIR)/selftest.log
+	@$(SHELL_BIN) scripts/audit_installers.sh

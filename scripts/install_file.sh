@@ -8,29 +8,19 @@ set -e
 source "$(dirname "$0")/common.sh"
 skip_if_installed "libmagic" "$INSTALL_PREFIX/bin/file.exe" "file"
 
+make_workdir file
+
 # MinGW requires libgnurx (GNU regex) to build file(1). Build/install a
 # static copy into $INSTALL_PREFIX if not already present.
 if [ "$FORCE_UPDATE" = "true" ] || [ ! -f "$INSTALL_PREFIX/lib/libgnurx.a" -a ! -f "$INSTALL_PREFIX/lib/libregex.a" ]; then
   echo "libgnurx not found in $INSTALL_PREFIX/lib — building static libgnurx..."
   GNURX_VER="2.5.1"
   GNURX_TARBALL="mingw-libgnurx-${GNURX_VER}-src.tar.gz"
-  if [ ! -f "$GNURX_TARBALL" ] || [ "$(od -An -N2 -tx1 "$GNURX_TARBALL" 2>/dev/null | tr -d ' \n')" != "1f8b" ]; then
-    rm -f "$GNURX_TARBALL"
-    # Primary: SourceForge canonical tarball
-    wget "https://downloads.sourceforge.net/project/mingw/Other/UserContributed/regex/mingw-regex-2.5.1/${GNURX_TARBALL}" -O "$GNURX_TARBALL" || \
-    wget "http://download.sourceforge.net/mingw/Other/UserContributed/regex/mingw-regex-2.5.1/${GNURX_TARBALL}" -O "$GNURX_TARBALL" || \
-    # Fallback: WohlSoft mirror (same sources, CMake+Makefile)
-    wget "https://github.com/WohlSoft/libgnurx/archive/refs/heads/master.tar.gz" -O "$GNURX_TARBALL"
-  fi
-  if [ "$(od -An -N2 -tx1 "$GNURX_TARBALL" | tr -d ' \n')" != "1f8b" ]; then
-    echo "error: $GNURX_TARBALL is not a gzip archive (download failed?)"
-    exit 1
-  fi
-  rm -rf "mingw-libgnurx-${GNURX_VER}" libgnurx-master
+  fetch_verified "$GNURX_TARBALL" \
+    "https://downloads.sourceforge.net/project/mingw/Other/UserContributed/regex/mingw-regex-2.5.1/${GNURX_TARBALL}"
   tar -xf "$GNURX_TARBALL"
-  # SourceForge tarball extracts to mingw-libgnurx-2.5.1/, GitHub mirror to libgnurx-master/
-  GNURX_SRC=""
-  if [ -d "mingw-libgnurx-${GNURX_VER}" ]; then GNURX_SRC="mingw-libgnurx-${GNURX_VER}"; else GNURX_SRC="libgnurx-master"; fi
+  GNURX_SRC="mingw-libgnurx-${GNURX_VER}"
+  [ -d "$GNURX_SRC" ] || die "unexpected layout in $GNURX_TARBALL"
   (
     cd "$GNURX_SRC"
     # regex.c is an amalgamation that #includes regex_internal.c/regcomp.c/regexec.c
@@ -56,12 +46,7 @@ if [ "$FORCE_UPDATE" = "true" ] || [ ! -f "$INSTALL_PREFIX/lib/libgnurx.a" -a ! 
 fi
 
 FILE_VER="5.46"
-wget "https://astron.com/pub/file/file-${FILE_VER}.tar.gz" -O "file-${FILE_VER}.tar.gz"
-# sanity check: should be a gzip archive (starts with 1f 8b)
-if [ "$(od -An -N2 -tx1 "file-${FILE_VER}.tar.gz" | tr -d ' \n')" != "1f8b" ]; then
-    echo "error: file-${FILE_VER}.tar.gz is not a gzip archive (download failed?)"
-    exit 1
-fi
+fetch_verified "file-${FILE_VER}.tar.gz" "https://astron.com/pub/file/file-${FILE_VER}.tar.gz"
 tar -xf "file-${FILE_VER}.tar.gz"
 # Fix mingw-w64 64-bit time_t (long long, 8B) vs timespec tv_sec (long, 4B)
 # mismatch that makes -Wincompatible-pointer-types an error with -Werror:
@@ -115,5 +100,4 @@ done
   make -j"$(nproc)"
   make install
 )
-rm -rf "file-${FILE_VER}" "file-${FILE_VER}.tar.gz"
 echo "Test: \"$INSTALL_PREFIX\"/bin/file.exe --version"

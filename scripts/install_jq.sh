@@ -8,13 +8,10 @@ set -e
 source "$(dirname "$0")/common.sh"
 skip_if_installed "jq" "$INSTALL_PREFIX/bin/jq.exe" "jq"
 
-wget https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-1.7.1.tar.gz -O jq-1.7.1.tar.gz
-# sanity check: GitHub can return an HTML error page instead of the file
-if [ "$(od -An -N2 -tx1 jq-1.7.1.tar.gz | tr -d ' \n')" != "1f8b" ]; then
-    echo "error: jq-1.7.1.tar.gz is not a gzip archive (download failed?)"
-    exit 1
-fi
+make_workdir jq
+fetch_verified jq-1.7.1.tar.gz https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-1.7.1.tar.gz
 tar -xf jq-1.7.1.tar.gz
+TC=$(toolchain_dir)
 (
   cd jq-1.7.1
   # The app runs scripts with w64devkit's busybox ash, which parses PATH as
@@ -43,7 +40,7 @@ tar -xf jq-1.7.1.tar.gz
       --host=x86_64-w64-mingw32 \
       --disable-docs \
       --with-oniguruma=builtin \
-      CC="$INSTALL_PREFIX/bin/gcc" \
+      CC="$TC/gcc" \
       GREP="$(command -v grep)" \
       EGREP="$(command -v grep) -E" \
       FGREP="$(command -v grep) -F" \
@@ -54,5 +51,4 @@ tar -xf jq-1.7.1.tar.gz
   make -j"$(nproc)"
   make install
 )
-rm -rf jq-1.7.1 jq-1.7.1.tar.gz
 echo "Test: \"$INSTALL_PREFIX\"/bin/jq.exe --version"

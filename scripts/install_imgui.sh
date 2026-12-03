@@ -8,8 +8,11 @@ set -e
 source "$(dirname "$0")/common.sh"
 skip_if_installed "imgui" "$INSTALL_PREFIX/lib/libimgui.a" "imgui"
 
-wget https://github.com/ocornut/imgui/archive/refs/tags/v1.92.8.zip -O imgui-1.92.8.zip
-unzip -o imgui-1.92.8.zip || true
+# Private work directory: the build archives every *.o in the working
+# directory, so it must never be a directory holding unrelated objects.
+make_workdir imgui
+fetch_verified imgui-v1.92.8.zip https://github.com/ocornut/imgui/archive/refs/tags/v1.92.8.zip
+unzip -qo imgui-v1.92.8.zip
 
 IMGUI_DIR="imgui-1.92.8"
 # Install core + backend headers together in the imgui root. The backend
@@ -35,7 +38,6 @@ gcc -c -O2 -DNDEBUG -I"$IMGUI_DIR" -I"$IMGUI_DIR"/backends -I"$INSTALL_PREFIX/in
   "$IMGUI_DIR"/backends/imgui_impl_glfw.cpp \
   "$IMGUI_DIR"/backends/imgui_impl_opengl3.cpp
 ar rcs "$INSTALL_PREFIX/lib/libimgui.a" *.o
-rm -f *.o
 
 # pkg-config file. Force the exact static lib; glfw3 is required privately.
 # No -lopengl32: the OpenGL3 backend ships its own GL loader

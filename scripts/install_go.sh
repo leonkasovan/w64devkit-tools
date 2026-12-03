@@ -23,18 +23,15 @@ esac
 
 GO_VERSION=1.26.6
 ZIP="go${GO_VERSION}.windows-${GOARCH}.zip"
-wget "https://go.dev/dl/${ZIP}" -O "$ZIP"
-# sanity check: go.dev can return an HTML error page instead of the file
-if [ "$(od -An -N2 -tx1 "$ZIP" | tr -d ' \n')" != "504b" ]; then
-    echo "error: $ZIP is not a zip archive (download failed?)"
-    exit 1
-fi
-unzip -o "$ZIP"
+make_workdir go
+# Only hosts whose archive digest is pinned can install; a missing entry fails
+# closed instead of installing unverified bytes.
+fetch_verified "$ZIP" "https://go.dev/dl/${ZIP}"
+unzip -qo "$ZIP"
 
 # Merge the top-level go/ directory into the prefix: go.exe and gofmt.exe
 # land in <prefix>/bin, and Go derives GOROOT as <prefix> from the executable
 # location, so no GOROOT/PATH setup is needed beyond w64devkit's own bin dir.
 mkdir -p "$INSTALL_PREFIX/bin"
 cp -rf go/* "$INSTALL_PREFIX/"
-rm -r go "$ZIP"
 echo "Test: \"$INSTALL_PREFIX\"/bin/go.exe version"

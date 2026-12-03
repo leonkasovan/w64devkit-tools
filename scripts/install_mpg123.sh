@@ -8,14 +8,9 @@ set -e
 source "$(dirname "$0")/common.sh"
 skip_if_installed "libmpg123" "$INSTALL_PREFIX/lib/libmpg123.a" "mpg123"
 
-wget http://www.mpg123.de/download/mpg123-1.33.5.tar.bz2 -O mpg123-1.33.5.tar.bz2
+make_workdir mpg123
+fetch_verified mpg123-1.33.5.tar.bz2 https://www.mpg123.de/download/mpg123-1.33.5.tar.bz2
 tar -xjf mpg123-1.33.5.tar.bz2
-
-# The app runs install scripts with scripts/ as the working directory, so a
-# failed build would otherwise leave the unpacked tree behind and the next run
-# would silently reuse it. Clean up on any exit.
-WORK_DIR=$(pwd)
-trap 'cd "$WORK_DIR" 2>/dev/null; rm -rf "mpg123-1.33.5" "mpg123-1.33.5.tar.bz2"' EXIT
 
 (
   cd mpg123-1.33.5

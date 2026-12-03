@@ -7,20 +7,17 @@ set -e
 
 source "$(dirname "$0")/common.sh"
 skip_if_installed "SDL_ttf" "$INSTALL_PREFIX/lib/libSDL_ttf.a" "sdl1ttf"
+# Resolve dependencies from the selected prefix only.
+scope_pkg_config
 
-# SDL_ttf 1.2 has no CMake and no release tag past 2.0.11, so track the
-# SDL-1.2 branch tip (still 2.0.11) and compile the single translation unit
-# directly instead of running configure.
-wget https://github.com/libsdl-org/SDL_ttf/archive/refs/heads/SDL-1.2.zip -O sdl1ttf.zip
-unzip -o sdl1ttf.zip || true
+# SDL_ttf 1.2 has no CMake and no release tag past 2.0.11, so build the
+# pinned 2.0.11 release archive (the branch tip is the same version) and
+# compile the single translation unit directly instead of running configure.
+make_workdir sdl1ttf
+fetch_verified sdl1ttf-release-2.0.11.zip https://github.com/libsdl-org/SDL_ttf/archive/refs/tags/release-2.0.11.zip
+unzip -qo sdl1ttf-release-2.0.11.zip
 
-SRC=SDL_ttf-SDL-1.2
-# The app runs install scripts with scripts/ as the working directory, so a
-# failed build would otherwise leave the unpacked tree and the build dir
-# behind, and the next run would silently reuse them. Record the work dir
-# up front (the build happens in a subdirectory) and clean up on any exit.
-WORK_DIR=$(pwd)
-trap 'cd "$WORK_DIR" 2>/dev/null; rm -rf "build-sdl1ttf" "SDL_ttf-SDL-1.2" "sdl1ttf.zip"' EXIT
+SRC=SDL_ttf-release-2.0.11
 SRC_ABS=$(cd "$SRC" && pwd)
 
 mkdir -p build-sdl1ttf

@@ -7,20 +7,17 @@ set -e
 
 source "$(dirname "$0")/common.sh"
 skip_if_installed "SDL_image" "$INSTALL_PREFIX/lib/libSDL_image.a" "sdl1image"
+# Resolve dependencies from the selected prefix only.
+scope_pkg_config
 
 # SDL_image 1.2 predates CMake and its generated configure is tied to the
 # autotools/m4 that produced it -- not shipped with w64devkit. Compile the
 # handful of .c files directly instead.
-wget https://github.com/libsdl-org/SDL_image/archive/refs/tags/release-1.2.12.zip -O sdl1image-1.2.12.zip
-unzip -o sdl1image-1.2.12.zip || true
+make_workdir sdl1image
+fetch_verified sdl1image-1.2.12.zip https://github.com/libsdl-org/SDL_image/archive/refs/tags/release-1.2.12.zip
+unzip -qo sdl1image-1.2.12.zip
 
 SRC=SDL_image-release-1.2.12
-# The app runs install scripts with scripts/ as the working directory, so a
-# failed build would otherwise leave the unpacked tree and the build dir
-# behind, and the next run would silently reuse them. Record the work dir
-# up front (the build happens in a subdirectory) and clean up on any exit.
-WORK_DIR=$(pwd)
-trap 'cd "$WORK_DIR" 2>/dev/null; rm -rf "build-sdl1image" "SDL_image-release-1.2.12" "sdl1image-1.2.12.zip"' EXIT
 SRC_ABS=$(cd "$SRC" && pwd)
 
 mkdir -p build-sdl1image

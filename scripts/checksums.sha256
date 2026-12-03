@@ -1,0 +1,31 @@
+# Pinned SHA-256 digests for installer inputs.
+#
+# Format: <sha256>  <name>
+#
+# Every artifact downloaded through fetch_verified() in common.sh must have an
+# entry here; a missing entry aborts the install instead of downloading
+# unverified bytes. Refresh an entry only together with the version bump in the
+# matching install_*.sh script, after reviewing the upstream release.
+#
+#   sha256sum <artifact>            # compute
+#
+# Run `scripts/update_checksums.sh` to regenerate entries for the artifacts
+# referenced by fetch_verified() calls.
+#
+cf967c98bca02a4b8b16375f441825a8e141362f14be1969bbec8e1ca0bff9dd  7z2602-src.tar.xz
+201fe5427412e0a0a0304a545f2aceb7e95e2ef1c26a7e486d3106fd156ed812  ffmpeg-n7.1.zip
+c9cc77c7c560c543135edc555af609d5619dbef011997e988ce40a3d75d86088  file-5.46.tar.gz
+f2c1c76592a82ffff8413ba3c4a1299b6c7ab06c734dee03fd88630485c2b920  flac-1.5.0.tar.xz
+a9046a913774395a095edcc0b0ac2d81c3aacca61787b39839b941e9be14e0d4  glew-2.2.0.zip
+5b6c5b556525810463b5c897b50dc7a82d6a3dc0bfaf55d990a7e9f31d6b2318  go1.26.6.windows-amd64.zip
+27765c56ab27ce47472d0bea43cf1e3301c726362ce585e99a059e3b37616870  imgui-v1.92.8.zip
+478c9ca129fd2e3443fe27314b455e211e0d8c60bc8ff7df703873deeee580c2  jq-1.7.1.tar.gz
+7147b7f806ec3d007843b38e19f42a5b7c65894a57ffc297a76b0dcd5f675d76  mingw-libgnurx-2.5.1-src.tar.gz
+0d7ebc8da0aff3ca383c8c6b5a6adbe402ee5bb256685b8c5499f3a739f9d6dd  mpg123-1.33.5.tar.bz2
+f504227b2f529e658d41629075f0503b38d67d790af345f34eba4af60c6a5998  nasm-3.02.tar.gz
+5dbdc225a3ce064314fc05b6de8423a08a7b681764c1a276ff8263feaf68c7d6  ripgrep-15.2.0-x86_64-pc-windows-gnu.zip
+93118c26d174b62463ee58a5a22d4fb267d0f50fe331e0fac454fbbe36fb6e68  sdl1image-1.2.12.zip
+dd2f5188a60a26f6600bf1ce9c1f6f6a7534cd38677338331eb40702dd469ff5  sdl1ttf-release-2.0.11.zip
+f5414517da77ce84ee1cd1fe6f0d05448dd98558f0f93d3c2862ce1aab30014a  sdl2_mixer-release-2.8.2.zip
+446ec9730ad4a1574f5364a62ec5989e78c8a59d0497082e6fbf6b423654a9bb  webview-0.12.0.zip
+31fd9fee98812abcf147d0e103bc4d2f983c35a8d7a807a328a299f3a74e0050  zlib-v1.3.2.zip

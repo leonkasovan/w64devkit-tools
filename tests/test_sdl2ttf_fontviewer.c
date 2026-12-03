@@ -5,6 +5,7 @@
 // Build with: gcc test_sdl2ttf_fontviewer.c -o test_sdl2ttf_fontviewer $(pkg-config --cflags SDL2 SDL2_ttf) $(pkg-config --static --libs SDL2 SDL2_ttf) -mconsole
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_ttf.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -19,7 +20,17 @@ int main(int argc, char **argv) {
 
     const char *fontfile = argv[1];
     const char *text = (argc >= 3) ? argv[2] : "The quick brown fox jumps over the lazy dog";
-    int ptsize = (argc >= 4) ? atoi(argv[3]) : 24;
+
+    int ptsize = 24;
+    if (argc >= 4) {
+        char *end = NULL;
+        const long parsed = strtol(argv[3], &end, 10);
+        if (end == argv[3] || *end != '\0' || parsed < 1 || parsed > 512) {
+            fprintf(stderr, "invalid size '%s' (expected 1..512)\n", argv[3]);
+            return 1;
+        }
+        ptsize = (int)parsed;
+    }
 
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
         fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
@@ -64,7 +75,6 @@ int main(int argc, char **argv) {
 
     // Render text to surface (blended mode for quality)
     SDL_Color fg = {255, 255, 255, 255};  // white
-    SDL_Color bg = {0, 0, 0, 0};          // transparent background
     SDL_Surface *text_surface = TTF_RenderUTF8_Blended(font, text, fg);
     if (!text_surface) {
         fprintf(stderr, "TTF_RenderUTF8_Blended failed: %s\n", TTF_GetError());
